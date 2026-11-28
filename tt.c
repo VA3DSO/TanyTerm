@@ -51,25 +51,31 @@
 #define ON 1
 #define KEY_F7 136
 
+#define BAUD_RATE 0
+#define BAUD_300 6
+#define BAUD_1200 8
+
+#define JIFFY_CLOCK 162
+
 /* local functions */
 void print(unsigned char*);
 void cursor_on(void);
 void cursor_off(void);
-void cursor_flip(void);
 void beep(void);
 
 /* global variables */
-static char CS;
+static char CursorStatus;
+static char IdlePending;
 
 char main(void) {
 
     char exiting = FALSE;
-    unsigned char ch;
-    unsigned char *p = "x";
+    unsigned char ch;               /* character to input or output */
+    unsigned char *p = "x";         /* string for setting port speed */
 
-    p[0] = 6;       /* 6 = 300 baud, 8 = 1200 baud */
+    p[BAUD_RATE] = BAUD_1200;       /* set terminal port speed */
 
-    CS = OFF;
+    CursorStatus = OFF;
 
     POKE(0x900F,8);
     memset(0x9600, 7, 512);
@@ -90,6 +96,7 @@ char main(void) {
             exiting = TRUE;
             break;
         } else if (ch != 0) {
+            cursor_off();
             cbm_k_ckout(5);
             cbm_k_bsout(ch);
             cbm_k_clrch();
@@ -108,6 +115,9 @@ char main(void) {
             if (ch == 7) {
                 beep();
             }
+        }
+
+        if ((IdlePending == TRUE) && (CursorStatus == OFF) && (PEEK(JIFFY_CLOCK) >= 5)) {
             cursor_on();
         }
 
@@ -128,44 +138,35 @@ void print(unsigned char *str) {
 
 void cursor_on(void) {
 
-    if (CS == OFF) {
+    if (CursorStatus == OFF) {
+        POKE(212, 0);
+        POKE(216, 0);
 
-        /* SOLID CURSOR */
-        cursor_flip();
-        CS = ON;
-
+        if (PEEK(204) != 0) {
+            asm("ldy #$00");
+            asm("sty $cc");
+            CursorStatus = ON;
+            IdlePending = FALSE;
+        }
     }
-
 }
 
 void cursor_off(void) {
-
-    if (CS == ON) {
-
-        /* SOLID CURSOR */
-        cursor_flip();
-        CS = OFF;
-
+    if (CursorStatus == ON) {
+        asm("ldy $cc");
+        asm("bne %g", exitloop);
+        asm("ldy #$01");
+        asm("sty $cd");
+        loop:
+        asm("ldy $cf");
+        asm("bne %g", loop);
+        exitloop:
+        asm("ldy #$ff");
+        asm("sty $cc");
+        CursorStatus = OFF;
     }
-}
-
-void cursor_flip(void) {
-
-    unsigned char pos;
-    unsigned int line;
-    unsigned long mem;
-    unsigned char byte;
-
-    pos = PEEK(0x00D3);
-    line = PEEK(0x00D2) * 256;
-    line = line + PEEK(0x00D1);
-
-    mem = line + pos;
-
-    byte = PEEK(mem);
-    byte = (byte ^ 0x80);
-    POKE(mem, byte);
-
+    POKE(JIFFY_CLOCK, 0);
+    IdlePending = TRUE;
 }
 
 void beep(void) {
