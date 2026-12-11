@@ -41,3 +41,6 @@ desktop.ini
 *.swo
 ~$*.xlsm
 /Backup/
+
+# Rick's VICE helpers
+inst.txt

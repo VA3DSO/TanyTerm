@@ -12,8 +12,8 @@ CONFIG = -C tt.cfg
 
 # Default Target
 all: tt.prg
-	c1541 /home/rick/Sync/Computers/Commodore/Disks/VIC-20.d64 < inst.txt
-	c1541 tt.d64 < inst.txt
+#	c1541 /home/rick/Sync/Computers/Commodore/Disks/VIC-20.d64 < inst.txt
+#	c1541 tt.d64 < inst.txt
 
 # Assemble Source into Objects
 tt.o: tt.s
