@@ -1,14 +1,28 @@
-# Makefile for TanyTerm
+# ---------------------------------------------------------
+# TanyTerm Makefile
+# ---------------------------------------------------------
 
-SRC = stub.s tt.c
-TANY = tt.prg
+# Tools
+CA65 = ca65
+LD65 = ld65
 
-all: tany
+# Flags
+FLAGS = -t vic20
+CONFIG = -C tt.cfg
 
-tany:
-	cl65 -t vic20 --config vic20.cfg -Cl -O -o $(TANY) $(SRC)
+# Default Target
+all: tt.prg
 	c1541 /home/rick/Sync/Computers/Commodore/Disks/VIC-20.d64 < inst.txt
 	c1541 tt.d64 < inst.txt
 
+# Assemble Source into Objects
+tt.o: tt.s
+	$(CA65) $(FLAGS) tt.s -o tt.o
+
+# Link Objects into Executables
+tt.prg: tt.o
+	$(LD65) $(CONFIG) tt.o -o tt.prg
+
+# Clean Build Artifacts
 clean:
 	rm -f *.o *.prg
