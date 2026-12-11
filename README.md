@@ -20,15 +20,14 @@ to hang up. Finally, you can press F7 to exit the terminal program and go back t
 
 For compiling, something like this would work for an unexpanded VIC:
 
-    cl65 -t vic20 --config vic20.cfg -Cl -O -o tt.prg stub.s tt.c
+    ca65 -t vic20 tt.s -o tt.o
+    ld65 -C tt.cfg tt.o -o tt.prg
 
-If you want to run at 300 baud instead of 1200, update line 47 from:
+If you want to run at 300 baud instead of 1200, update params at the bottom of tt.s:
 
-    char parms[2] = { BAUD_1200, '\0' };
-
-to:
-
-    char parms[2] = { BAUD_300, '\0' };
+PARAMS:
+    .byte $08,$00                   ; 8 = 1200 baud, 0 = no parity, 8N1
+                                    ; replace 8 with 6 to get 300 baud
 
 and re-compile.
 

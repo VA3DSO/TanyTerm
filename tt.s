@@ -236,3 +236,4 @@ TEMP:
 
 PARAMS:
     .byte $08,$00                   ; 8 = 1200 baud, 0 = no parity, 8N1
+                                    ; replace 8 with 6 to get 300 baud
