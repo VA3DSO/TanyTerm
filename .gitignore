@@ -9,7 +9,7 @@
 *.t64
 *.dhd
 *.p00
-*.prg
+# *.prg     // allow this!
 
 # Assembler / compiler intermediates
 *.o
