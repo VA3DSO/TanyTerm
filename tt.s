@@ -150,7 +150,7 @@ beep:
     ldx #$00
     stx $00A2                       ; reset Jiffy clock
 
-    ldy #$02                        ; set YR for length of pause (approx 2/3 sec)
+    ldy #$01                        ; set YR for length of pause (approx 1/3 sec)
     jsr pause
 
     ldx #$00
