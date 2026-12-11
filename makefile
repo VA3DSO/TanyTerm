@@ -1,6 +1,6 @@
 # Makefile for TanyTerm
 
-SRC = tt.c
+SRC = stub.s tt.c
 TANY = tt.prg
 
 all: tany
